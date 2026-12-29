@@ -1,0 +1,6 @@
+{
+  "name": "NecroRig",
+  "description": "RPG de acción pixel art estilo Dead Space con configuración de armas, escalado de atributos, transformaciones y parries al estilo Dark Souls, Demon's Souls y Bloodborne.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">NecroRig</string>
+    <string name="game_subtitle">USG HELIOS-9</string>
+    <string name="action_new_game">NUEVA PARTIDA</string>
+    <string name="action_continue">CONTINUAR</string>
+    <string name="action_armory">ARMERÍA</string>
+    <string name="action_bench">BANCO</string>
+    <string name="action_close">CERRAR</string>
+    <string name="action_rest">DESCANSAR</string>
+    <string name="action_level_up">SUBIR NIVEL</string>
+    <string name="action_upgrade">MEJORAR</string>
+    <string name="action_equip">EQUIPAR</string>
+    <string name="action_equipped">EQUIPADA</string>
+    <string name="action_travel">VIAJAR</string>
+    <string name="action_respawn">RECONECTAR</string>
+    <string name="action_mute">Silenciar audio</string>
+    <string name="action_unmute">Activar audio</string>
+    <string name="action_menu">Menú</string>
+    <string name="banner_you_died">CONEXIÓN PERDIDA</string>
+    <string name="banner_echoes_recovered">ECOS RECUPERADOS</string>
+    <string name="banner_boss_slain">MARCADOR PURGADO</string>
+    <string name="banner_parry">¡ESTASIS! CONTRAATAQUE</string>
+    <string name="banner_visceral">¡GOLPE VISCERAL!</string>
+    <string name="label_right_hand">MANO DER. (R1/R2)</string>
+    <string name="label_left_hand">MANO IZQ. (L1/L2)</string>
+    <string name="label_equip_load">PESO DE EQUIPO</string>
+    <string name="label_echoes">ECOS</string>
+    <string name="label_nodes">NODOS</string>
+    <string name="label_level">NIVEL</string>
+    <string name="cd_title_backdrop">Corredor oscuro de la nave USG Helios-9</string>
+    <string name="cd_armory_banner">Banco industrial de armas con esquemas holográficos</string>
+</resources>
