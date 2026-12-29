@@ -140,158 +140,65 @@ fun TitleScreen(
       modifier = Modifier
         .fillMaxSize()
         .windowInsetsPadding(WindowInsets.safeDrawing)
-        .padding(horizontal = 24.dp, vertical = 20.dp)
-        .widthIn(max = 520.dp)
+        .padding(horizontal = 28.dp, vertical = 28.dp)
+        .widthIn(max = 460.dp)
         .align(Alignment.Center),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      Spacer(Modifier.height(24.dp))
+      Spacer(Modifier.height(56.dp))
 
-      // Industrial warning chip
-      Surface(
-        color = VoidBlack.copy(alpha = 0.72f),
-        border = BorderStroke(1.dp, RigAmber.copy(alpha = 0.65f * flicker)),
-        shape = MaterialTheme.shapes.small,
-      ) {
-        Row(
-          modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Icon(
-            imageVector = Icons.Filled.Shield,
-            contentDescription = null,
-            tint = StasisCyan,
-            modifier = Modifier.height(14.dp),
-          )
-          Text(
-            text = stringResource(R.string.game_subtitle),
-            style = MaterialTheme.typography.labelMedium,
-            color = RigAmberBright,
-          )
-        }
-      }
-
-      Spacer(Modifier.height(14.dp))
-
-      // Main Pixel Display Title
+      // Main Pixel Display Title ONLY
       Text(
         text = "NECRORIG",
         style = MaterialTheme.typography.displayLarge.copy(
-          fontSize = 44.sp,
-          letterSpacing = 3.sp,
+          fontSize = 46.sp,
+          letterSpacing = 3.5.sp,
           shadow = Shadow(
             color = RigAmber.copy(alpha = 0.85f * flicker),
             offset = Offset(0f, 4f),
-            blurRadius = 22f,
+            blurRadius = 24f,
           ),
         ),
         color = Color(0xFFFFF4E6),
         textAlign = TextAlign.Center,
       )
 
-      Spacer(Modifier.height(8.dp))
-
-      Text(
-        text = "20 NIVELES · 24 JEFES · 30 MINI-JEFES",
-        style = MaterialTheme.typography.labelMedium,
-        color = StasisCyan.copy(alpha = 0.92f),
-        textAlign = TextAlign.Center,
-      )
-
       Spacer(Modifier.weight(1f))
 
-      if (hasSave) {
-        Surface(
-          color = VoidBlack.copy(alpha = 0.78f),
-          border = BorderStroke(1.dp, GrateBorder),
-          shape = MaterialTheme.shapes.small,
-          modifier = Modifier.fillMaxWidth(),
-        ) {
-          Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Column(modifier = Modifier.weight(1f)) {
-              Text(
-                text = savedSectorName,
-                style = MaterialTheme.typography.labelMedium,
-                color = SteelMuted,
-              )
-              Text(
-                text = "JEFES $bossesDefeated/24 · MINI $miniBossesDefeated/30",
-                style = MaterialTheme.typography.labelSmall,
-                color = StasisCyan,
-              )
-            }
-            Text(
-              text = "NIVEL $savedLevel",
-              style = MaterialTheme.typography.labelMedium,
-              color = RigAmberBright,
-            )
-          }
-        }
-        Spacer(Modifier.height(10.dp))
-
-        Button(
-          onClick = onContinue,
-          modifier = Modifier
-            .fillMaxWidth()
-            .height(52.dp)
-            .testTag("continue_button"),
-          colors = ButtonDefaults.buttonColors(
-            containerColor = RigAmber,
-            contentColor = VoidBlack,
-          ),
-          shape = MaterialTheme.shapes.small,
-        ) {
-          Icon(Icons.Filled.PlayArrow, contentDescription = null)
-          Spacer(Modifier.width(8.dp))
-          Text(
-            text = stringResource(R.string.action_continue),
-            style = MaterialTheme.typography.labelLarge,
-          )
-        }
-        Spacer(Modifier.height(8.dp))
-      }
-
-      OutlinedButton(
-        onClick = onNewGame,
+      // Single primary button: CONTINUAR (with save) or INICIAR (new game)
+      Button(
+        onClick = if (hasSave) onContinue else onNewGame,
         modifier = Modifier
           .fillMaxWidth()
-          .height(50.dp)
-          .testTag("new_game_button"),
-        border = BorderStroke(1.5.dp, if (hasSave) StasisCyan else RigAmber),
-        colors = ButtonDefaults.outlinedButtonColors(
-          containerColor = VoidBlack.copy(alpha = 0.72f),
-          contentColor = if (hasSave) StasisCyan else RigAmberBright,
+          .height(54.dp)
+          .testTag(if (hasSave) "continue_button" else "new_game_button"),
+        colors = ButtonDefaults.buttonColors(
+          containerColor = RigAmber,
+          contentColor = VoidBlack,
         ),
         shape = MaterialTheme.shapes.small,
       ) {
-        Icon(
-          imageVector = if (hasSave) Icons.Filled.Refresh else Icons.Filled.PlayArrow,
-          contentDescription = null,
-        )
+        Icon(Icons.Filled.PlayArrow, contentDescription = null)
         Spacer(Modifier.width(8.dp))
         Text(
-          text = stringResource(R.string.action_new_game),
+          text = if (hasSave) stringResource(R.string.action_continue) else "INICIAR",
           style = MaterialTheme.typography.labelLarge,
         )
       }
 
-      Spacer(Modifier.height(8.dp))
+      Spacer(Modifier.height(12.dp))
 
+      // Story & Bestiary button
       OutlinedButton(
         onClick = onOpenCodex,
         modifier = Modifier
           .fillMaxWidth()
-          .height(48.dp)
+          .height(50.dp)
           .testTag("title_codex_button"),
-        border = BorderStroke(1.dp, GrateBorder),
+        border = BorderStroke(1.5.dp, StasisCyan),
         colors = ButtonDefaults.outlinedButtonColors(
-          containerColor = VoidBlack.copy(alpha = 0.76f),
-          contentColor = RigAmberBright,
+          containerColor = VoidBlack.copy(alpha = 0.78f),
+          contentColor = StasisCyan,
         ),
         shape = MaterialTheme.shapes.small,
       ) {
@@ -303,15 +210,7 @@ fun TitleScreen(
         )
       }
 
-      Spacer(Modifier.height(16.dp))
-
-      Text(
-        text = "R1/R2 COMBATE · L1 TRANSFORMAR · L2 ESTASIS/PARRY",
-        style = MaterialTheme.typography.labelSmall,
-        color = SteelMuted.copy(alpha = 0.85f),
-        textAlign = TextAlign.Center,
-      )
-      Spacer(Modifier.height(8.dp))
+      Spacer(Modifier.height(28.dp))
     }
   }
 }

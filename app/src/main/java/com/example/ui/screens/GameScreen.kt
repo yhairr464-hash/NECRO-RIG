@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -151,97 +152,82 @@ fun GameScreen(
         .windowInsetsPadding(WindowInsets.safeDrawing)
         .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-      // --- TOP BAR: Diegetic RIG bars + Echoes + Quick buttons ---
-      Row(
+      // --- TOP HUD: Row 1 (RIG bars + Echoes/Progress) & Row 2 (Sector + spaced utility icons) ---
+      Column(
         modifier = Modifier
           .fillMaxWidth()
           .align(Alignment.TopCenter),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
-        // Left: Segmented Dead Space RIG HP, Stamina, Stasis pips
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          val hpFrac = (hud.player.hp.toFloat() / hud.player.maxHp.coerceAtLeast(1)).coerceIn(0f, 1f)
-          val stFrac = (hud.player.stamina / hud.player.maxStamina.coerceAtLeast(1f)).coerceIn(0f, 1f)
-          val hpColor = when {
-            hpFrac > 0.55f -> RigGreen
-            hpFrac > 0.28f -> RigYellow
-            else -> NecroCrimson
-          }
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.Top,
+        ) {
+          // Left: Segmented Dead Space RIG HP, Stamina, Stasis pips
+          Column(
+            modifier = Modifier.weight(1f, fill = false),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+          ) {
+            val hpFrac = (hud.player.hp.toFloat() / hud.player.maxHp.coerceAtLeast(1)).coerceIn(0f, 1f)
+            val stFrac = (hud.player.stamina / hud.player.maxStamina.coerceAtLeast(1f)).coerceIn(0f, 1f)
+            val hpColor = when {
+              hpFrac > 0.55f -> RigGreen
+              hpFrac > 0.28f -> RigYellow
+              else -> NecroCrimson
+            }
 
-          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-              text = "RIG",
-              style = MaterialTheme.typography.labelSmall,
-              color = hpColor,
-            )
-            // Segmented RIG spine health bar
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-              val segments = 10
-              for (i in 0 until segments) {
-                val threshold = (i + 1).toFloat() / segments
-                val filled = hpFrac >= threshold - 0.04f
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+              Text(text = "RIG", style = MaterialTheme.typography.labelSmall, color = hpColor)
+              Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                val segments = 10
+                for (i in 0 until segments) {
+                  val threshold = (i + 1).toFloat() / segments
+                  val filled = hpFrac >= threshold - 0.04f
+                  Box(
+                    modifier = Modifier
+                      .width(9.dp)
+                      .height(9.dp)
+                      .background(if (filled) hpColor else Color(0x881A242C)),
+                  )
+                }
+              }
+              Text(text = "${hud.player.hp}", style = MaterialTheme.typography.labelSmall, color = BoneWhite)
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+              Text(text = "EST", style = MaterialTheme.typography.labelSmall, color = RigAmberBright)
+              Box(
+                modifier = Modifier
+                  .width(106.dp)
+                  .height(6.dp)
+                  .background(Color(0x881A242C)),
+              ) {
                 Box(
                   modifier = Modifier
-                    .width(12.dp)
-                    .height(10.dp)
-                    .background(if (filled) hpColor else Color(0x881A242C)),
+                    .fillMaxWidth(stFrac)
+                    .height(6.dp)
+                    .background(RigAmber),
                 )
               }
             }
-            Text(
-              text = "${hud.player.hp}",
-              style = MaterialTheme.typography.labelSmall,
-              color = BoneWhite,
-            )
-          }
 
-          // Stamina bar
-          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(text = "EST", style = MaterialTheme.typography.labelSmall, color = RigAmberBright)
-            Box(
-              modifier = Modifier
-                .width(118.dp)
-                .height(6.dp)
-                .background(Color(0x881A242C)),
-            ) {
-              Box(
-                modifier = Modifier
-                  .fillMaxWidth(stFrac)
-                  .height(6.dp)
-                  .background(RigAmber),
-              )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+              Text(text = "STA", style = MaterialTheme.typography.labelSmall, color = StasisCyan)
+              for (i in 0 until hud.player.maxStasisCharges) {
+                val full = i < hud.player.stasisCharges
+                Box(
+                  modifier = Modifier
+                    .width(18.dp)
+                    .height(6.dp)
+                    .background(if (full) StasisCyan else Color(0x66115866)),
+                )
+              }
             }
           }
 
-          // Stasis charge pips (cyan Dead Space module)
-          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(text = "STA", style = MaterialTheme.typography.labelSmall, color = StasisCyan)
-            for (i in 0 until hud.player.maxStasisCharges) {
-              val full = i < hud.player.stasisCharges
-              Box(
-                modifier = Modifier
-                  .width(20.dp)
-                  .height(6.dp)
-                  .background(if (full) StasisCyan else Color(0x66115866)),
-              )
-            }
-          }
-
-          // Sector label chip + Boss/Mini progress
-          Text(
-            text = "${hud.sectorName} · J ${hud.defeatedBossIds.size}/24 · MJ ${hud.defeatedMiniBossIds.size}/30",
-            style = MaterialTheme.typography.labelSmall,
-            color = SteelMuted,
-          )
-        }
-
-        // Right: Echoes + Nodes + Utility icons
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-          ) {
+          // Right: Echoes + Nodes pill & Boss/Mini-Boss counter
+          Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Surface(
               color = VoidBlack.copy(alpha = 0.78f),
               border = BorderStroke(1.dp, RigAmber.copy(alpha = 0.6f)),
@@ -252,215 +238,102 @@ fun GameScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
               ) {
-                Text(
-                  text = "${hud.echoes} E",
-                  style = MaterialTheme.typography.labelMedium,
-                  color = RigAmberBright,
-                )
-                Text(
-                  text = "${hud.plasmaNodes} N",
-                  style = MaterialTheme.typography.labelMedium,
-                  color = StasisCyan,
-                )
+                Text(text = "${hud.echoes} E", style = MaterialTheme.typography.labelMedium, color = RigAmberBright)
+                Text(text = "${hud.plasmaNodes} N", style = MaterialTheme.typography.labelMedium, color = StasisCyan)
               }
             }
+            Text(
+              text = "J ${hud.defeatedBossIds.size}/24 · MJ ${hud.defeatedMiniBossIds.size}/30",
+              style = MaterialTheme.typography.labelSmall,
+              color = SteelMuted,
+              maxLines = 1,
+            )
           }
+        }
 
-          Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        // Row 2: Sector label (left) + Evenly spaced utility buttons (right)
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
+            text = hud.sectorName,
+            style = MaterialTheme.typography.labelSmall,
+            color = SteelMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+              .weight(1f)
+              .padding(end = 8.dp),
+          )
+          Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             IconButton(
               onClick = onOpenCodex,
               modifier = Modifier
-                .background(VoidBlack.copy(alpha = 0.72f), MaterialTheme.shapes.small)
+                .background(VoidBlack.copy(alpha = 0.76f), MaterialTheme.shapes.small)
                 .testTag("hud_codex_button"),
             ) {
               Icon(
                 imageVector = Icons.Filled.MenuBook,
                 contentDescription = "Códice e Historia",
                 tint = RigAmberBright,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(19.dp),
               )
             }
             IconButton(
               onClick = onOpenArmory,
               modifier = Modifier
-                .background(VoidBlack.copy(alpha = 0.72f), MaterialTheme.shapes.small)
+                .background(VoidBlack.copy(alpha = 0.76f), MaterialTheme.shapes.small)
                 .testTag("hud_armory_button"),
             ) {
               Icon(
                 imageVector = Icons.Filled.Build,
                 contentDescription = stringResource(R.string.action_armory),
                 tint = RigAmberBright,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(19.dp),
               )
             }
             IconButton(
               onClick = onToggleSound,
               modifier = Modifier
-                .background(VoidBlack.copy(alpha = 0.72f), MaterialTheme.shapes.small)
+                .background(VoidBlack.copy(alpha = 0.76f), MaterialTheme.shapes.small)
                 .testTag("hud_sound_button"),
             ) {
               Icon(
                 imageVector = if (hud.soundEnabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
                 contentDescription = stringResource(if (hud.soundEnabled) R.string.action_mute else R.string.action_unmute),
                 tint = StasisCyan,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(19.dp),
               )
             }
             IconButton(
               onClick = onReturnToTitle,
               modifier = Modifier
-                .background(VoidBlack.copy(alpha = 0.72f), MaterialTheme.shapes.small)
+                .background(VoidBlack.copy(alpha = 0.76f), MaterialTheme.shapes.small)
                 .testTag("hud_menu_button"),
             ) {
               Icon(
                 imageVector = Icons.Filled.Home,
                 contentDescription = stringResource(R.string.action_menu),
                 tint = SteelMuted,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(19.dp),
               )
             }
           }
         }
       }
 
-      // --- TOP-CENTER: Cinematic Souls Banner (Parry / Visceral / Sector / Boss) ---
-      AnimatedVisibility(
-        visible = hud.banner.type != GameBannerType.NONE && hud.banner.type != GameBannerType.YOU_DIED,
-        enter = fadeIn(),
-        exit = fadeOut(),
+      // --- UPPER-CENTER: Boss / Mini-Boss HP Bars & Cinematic Banners (zero control overlap) ---
+      Column(
         modifier = Modifier
           .align(Alignment.TopCenter)
-          .padding(top = 66.dp),
-      ) {
-        val accent = when (hud.banner.type) {
-          GameBannerType.PARRY_TRIGGERED -> StasisCyan
-          GameBannerType.VISCERAL_HIT -> NecroCrimson
-          GameBannerType.BOSS_SLAIN, GameBannerType.ECHOES_RECOVERED -> RigAmberBright
-          else -> RigAmber
-        }
-        Surface(
-          color = VoidBlack.copy(alpha = 0.85f),
-          border = BorderStroke(1.dp, accent),
-          shape = MaterialTheme.shapes.small,
-        ) {
-          Column(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-          ) {
-            Text(
-              text = hud.banner.title,
-              style = MaterialTheme.typography.titleSmall,
-              color = accent,
-              textAlign = TextAlign.Center,
-            )
-            if (hud.banner.subtitle.isNotEmpty()) {
-              Text(
-                text = hud.banner.subtitle,
-                style = MaterialTheme.typography.labelSmall,
-                color = BoneWhite.copy(alpha = 0.88f),
-                textAlign = TextAlign.Center,
-              )
-            }
-          }
-        }
-      }
-
-      // --- BOTTOM-LEFT: Virtual Analog Thumbstick + Active Weapon Swap Chips ---
-      Column(
-        modifier = Modifier.align(Alignment.BottomStart),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.Start,
-      ) {
-        // Active Right / Left weapon swap chips
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-          Surface(
-            color = VoidBlack.copy(alpha = 0.82f),
-            border = BorderStroke(1.dp, if (hud.loadout.trickActive) StasisCyan else RigAmber),
-            shape = MaterialTheme.shapes.small,
-            modifier = Modifier
-              .clickable(onClick = onCycleRight)
-              .testTag("swap_right_weapon"),
-          ) {
-            Row(
-              modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-              PixelSprites.weaponIcons[activeRight.archetype]?.let { bmp ->
-                Image(bitmap = bmp, contentDescription = activeRight.name, filterQuality = FilterQuality.None, modifier = Modifier.size(22.dp))
-              }
-              Column {
-                Text(
-                  text = if (rightUpgrade > 0) "${activeRight.shortName}+$rightUpgrade" else activeRight.shortName,
-                  style = MaterialTheme.typography.labelSmall,
-                  color = BoneWhite,
-                )
-                Text(
-                  text = if (hud.loadout.trickActive) "FORMA II" else "FORMA I",
-                  style = MaterialTheme.typography.labelSmall,
-                  color = if (hud.loadout.trickActive) StasisCyan else RigAmberBright,
-                )
-              }
-              Icon(Icons.Filled.SwapHoriz, contentDescription = null, tint = SteelMuted, modifier = Modifier.size(14.dp))
-            }
-          }
-
-          Surface(
-            color = VoidBlack.copy(alpha = 0.82f),
-            border = BorderStroke(1.dp, StasisCyan.copy(alpha = 0.7f)),
-            shape = MaterialTheme.shapes.small,
-            modifier = Modifier
-              .clickable(onClick = onCycleLeft)
-              .testTag("swap_left_weapon"),
-          ) {
-            Row(
-              modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-              PixelSprites.weaponIcons[activeLeft.archetype]?.let { bmp ->
-                Image(bitmap = bmp, contentDescription = activeLeft.name, filterQuality = FilterQuality.None, modifier = Modifier.size(22.dp))
-              }
-              Text(
-                text = activeLeft.shortName,
-                style = MaterialTheme.typography.labelSmall,
-                color = StasisCyan,
-              )
-            }
-          }
-        }
-
-        VirtualJoystick(
-          onMove = onMove,
-          modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
-        )
-      }
-
-      // --- BOTTOM-CENTER: Souls Boss HP Bar OR Context Interaction Chip ---
-      Column(
-        modifier = Modifier
-          .align(Alignment.BottomCenter)
-          .padding(bottom = 12.dp)
-          .widthIn(max = 360.dp),
+          .padding(top = 108.dp)
+          .widthIn(max = 380.dp)
+          .fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
-        hud.nearbyPrompt?.let { prompt ->
-          Button(
-            onClick = onInteract,
-            colors = ButtonDefaults.buttonColors(
-              containerColor = StasisCyan,
-              contentColor = VoidBlack,
-            ),
-            modifier = Modifier
-              .height(48.dp)
-              .testTag("interact_button"),
-            shape = MaterialTheme.shapes.small,
-          ) {
-            Text(text = prompt.text, style = MaterialTheme.typography.labelMedium)
-          }
-        }
-
         hud.activeMiniBoss?.let { mb ->
           val frac = (mb.hp.toFloat() / mb.maxHp.coerceAtLeast(1)).coerceIn(0f, 1f)
           Column(
@@ -474,6 +347,7 @@ fun GameScreen(
               text = "MINI-JEFE · ${mb.name}",
               style = MaterialTheme.typography.labelSmall,
               color = RigAmberBright,
+              maxLines = 1,
             )
             Spacer(Modifier.height(3.dp))
             Box(
@@ -511,107 +385,255 @@ fun GameScreen(
             Box(
               modifier = Modifier
                 .fillMaxWidth()
-                .height(8.dp)
+                .height(7.dp)
                 .background(Color(0xFF2B0B0F)),
             ) {
               Box(
                 modifier = Modifier
                   .fillMaxWidth(frac)
-                  .height(8.dp)
+                  .height(7.dp)
                   .background(Color(b.tintArgb)),
               )
             }
           }
         }
+
+        AnimatedVisibility(
+          visible = hud.banner.type != GameBannerType.NONE && hud.banner.type != GameBannerType.YOU_DIED,
+          enter = fadeIn(),
+          exit = fadeOut(),
+        ) {
+          val accent = when (hud.banner.type) {
+            GameBannerType.PARRY_TRIGGERED -> StasisCyan
+            GameBannerType.VISCERAL_HIT -> NecroCrimson
+            GameBannerType.BOSS_SLAIN, GameBannerType.ECHOES_RECOVERED -> RigAmberBright
+            else -> RigAmber
+          }
+          Surface(
+            color = VoidBlack.copy(alpha = 0.86f),
+            border = BorderStroke(1.dp, accent),
+            shape = MaterialTheme.shapes.small,
+          ) {
+            Column(
+              modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+              horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+              Text(
+                text = hud.banner.title,
+                style = MaterialTheme.typography.titleSmall,
+                color = accent,
+                textAlign = TextAlign.Center,
+              )
+              if (hud.banner.subtitle.isNotEmpty()) {
+                Text(
+                  text = hud.banner.subtitle,
+                  style = MaterialTheme.typography.labelSmall,
+                  color = BoneWhite.copy(alpha = 0.88f),
+                  textAlign = TextAlign.Center,
+                )
+              }
+            }
+          }
+        }
       }
 
-      // --- BOTTOM-RIGHT: Soulsborne Action Cluster (R1/R2/L1/L2/RODAR/CURAR) ---
+      // --- BOTTOM DOCK: Clean tiered layout so NOTHING overlaps or crowds ---
       Column(
         modifier = Modifier
-          .align(Alignment.BottomEnd)
-          .padding(bottom = 4.dp),
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+          .fillMaxWidth()
+          .align(Alignment.BottomCenter)
+          .padding(bottom = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        // Upper row: Med-Gel (Estus) + L1 Trick Transform + L2 Parry/Stasis/Block
-        Row(
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          ActionCircleButton(
-            label = "GEL",
-            subLabel = "${hud.player.medGels}",
-            accent = RigGreen,
-            sizeDp = 50,
-            onClick = onHeal,
-            testTag = "heal_button",
-            icon = {
-              Icon(Icons.Filled.LocalHospital, contentDescription = "Curar", tint = RigGreen, modifier = Modifier.size(16.dp))
-            },
-          )
-          ActionCircleButton(
-            label = "L1",
-            subLabel = if (hud.loadout.trickActive) "F-II" else "F-I",
-            accent = StasisCyan,
-            sizeDp = 52,
-            onClick = onTrickTransform,
-            testTag = "trick_button",
-          )
-          if (isBuckler) {
-            HoldActionCircleButton(
-              label = "L2",
-              subLabel = "BLOQ",
-              accent = StasisCyan,
-              sizeDp = 56,
-              onHoldChanged = onBlockHeld,
-              testTag = "block_button",
-            )
-          } else {
-            ActionCircleButton(
-              label = "L2",
-              subLabel = if (activeLeft.archetype == WeaponArchetype.STASIS_EMITTER) "PARRY" else "TIRO",
-              accent = StasisCyan,
-              sizeDp = 56,
-              onClick = onLeftAction,
-              testTag = "left_action_button",
-            )
+        // Optional contextual interact button on its own centered row
+        if (hud.nearbyPrompt != null) {
+          Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center,
+          ) {
+            Button(
+              onClick = onInteract,
+              colors = ButtonDefaults.buttonColors(
+                containerColor = StasisCyan,
+                contentColor = VoidBlack,
+              ),
+              modifier = Modifier
+                .height(48.dp)
+                .testTag("interact_button"),
+              shape = MaterialTheme.shapes.small,
+            ) {
+              Text(
+                text = hud.nearbyPrompt.text,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
           }
         }
 
-        // Lower row: Roll (shows weight tier) + R2 Heavy + R1 Light / VISCERAL
+        // Weapon Swap Pills (left & right with generous open space between them)
         Row(
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          val rollAccent = when (hud.rollTier) {
-            RollTier.LIGHT -> StasisCyan
-            RollTier.MEDIUM -> RigAmberBright
-            RollTier.HEAVY -> NecroCrimson
+          Surface(
+            color = VoidBlack.copy(alpha = 0.84f),
+            border = BorderStroke(1.dp, if (hud.loadout.trickActive) StasisCyan else RigAmber),
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier
+              .clickable(onClick = onCycleRight)
+              .testTag("swap_right_weapon"),
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+              PixelSprites.weaponIcons[activeRight.archetype]?.let { bmp ->
+                Image(bitmap = bmp, contentDescription = activeRight.name, filterQuality = FilterQuality.None, modifier = Modifier.size(22.dp))
+              }
+              Column {
+                Text(
+                  text = if (rightUpgrade > 0) "${activeRight.shortName}+$rightUpgrade" else activeRight.shortName,
+                  style = MaterialTheme.typography.labelSmall,
+                  color = BoneWhite,
+                  maxLines = 1,
+                )
+                Text(
+                  text = if (hud.loadout.trickActive) "FORMA II" else "FORMA I",
+                  style = MaterialTheme.typography.labelSmall,
+                  color = if (hud.loadout.trickActive) StasisCyan else RigAmberBright,
+                  maxLines = 1,
+                )
+              }
+              Icon(Icons.Filled.SwapHoriz, contentDescription = null, tint = SteelMuted, modifier = Modifier.size(14.dp))
+            }
           }
-          ActionCircleButton(
-            label = "RODAR",
-            subLabel = hud.rollTier.label.take(3),
-            accent = rollAccent,
-            sizeDp = 54,
-            onClick = onRoll,
-            testTag = "roll_button",
+
+          Surface(
+            color = VoidBlack.copy(alpha = 0.84f),
+            border = BorderStroke(1.dp, StasisCyan.copy(alpha = 0.78f)),
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier
+              .clickable(onClick = onCycleLeft)
+              .testTag("swap_left_weapon"),
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+              PixelSprites.weaponIcons[activeLeft.archetype]?.let { bmp ->
+                Image(bitmap = bmp, contentDescription = activeLeft.name, filterQuality = FilterQuality.None, modifier = Modifier.size(22.dp))
+              }
+              Text(
+                text = activeLeft.shortName,
+                style = MaterialTheme.typography.labelSmall,
+                color = StasisCyan,
+                maxLines = 1,
+              )
+            }
+          }
+        }
+
+        // Tier 2: Spacious Joystick (left) ↔ Open Gap ↔ Organized 2×3 Souls Action Grid (right)
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.Bottom,
+        ) {
+          VirtualJoystick(
+            onMove = onMove,
+            modifier = Modifier.padding(start = 2.dp, bottom = 2.dp),
           )
-          ActionCircleButton(
-            label = "R2",
-            subLabel = "DURO",
-            accent = RigAmber,
-            sizeDp = 58,
-            onClick = onHeavyAttack,
-            testTag = "heavy_attack_button",
-          )
-          ActionCircleButton(
-            label = if (hud.hasStaggeredEnemyNearby) "CRÍT!" else "R1",
-            subLabel = if (hud.hasStaggeredEnemyNearby) "VISC" else "ATQ",
-            accent = if (hud.hasStaggeredEnemyNearby) NecroCrimson else RigAmberBright,
-            sizeDp = 68,
-            onClick = onLightAttack,
-            testTag = "light_attack_button",
-          )
+
+          Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+          ) {
+            // Top action row: GEL · L1 Trick · L2 Parry/Block
+            Row(
+              horizontalArrangement = Arrangement.spacedBy(10.dp),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              ActionCircleButton(
+                label = "GEL",
+                subLabel = "${hud.player.medGels}",
+                accent = RigGreen,
+                sizeDp = 48,
+                onClick = onHeal,
+                testTag = "heal_button",
+                icon = {
+                  Icon(Icons.Filled.LocalHospital, contentDescription = "Curar", tint = RigGreen, modifier = Modifier.size(14.dp))
+                },
+              )
+              ActionCircleButton(
+                label = "L1",
+                subLabel = if (hud.loadout.trickActive) "F-II" else "F-I",
+                accent = StasisCyan,
+                sizeDp = 48,
+                onClick = onTrickTransform,
+                testTag = "trick_button",
+              )
+              if (isBuckler) {
+                HoldActionCircleButton(
+                  label = "L2",
+                  subLabel = "BLOQ",
+                  accent = StasisCyan,
+                  sizeDp = 50,
+                  onHoldChanged = onBlockHeld,
+                  testTag = "block_button",
+                )
+              } else {
+                ActionCircleButton(
+                  label = "L2",
+                  subLabel = if (activeLeft.archetype == WeaponArchetype.STASIS_EMITTER) "PARRY" else "TIRO",
+                  accent = StasisCyan,
+                  sizeDp = 50,
+                  onClick = onLeftAction,
+                  testTag = "left_action_button",
+                )
+              }
+            }
+
+            // Bottom action row: RODAR · R2 Heavy · R1 Light / VISCERAL
+            Row(
+              horizontalArrangement = Arrangement.spacedBy(10.dp),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              val rollAccent = when (hud.rollTier) {
+                RollTier.LIGHT -> StasisCyan
+                RollTier.MEDIUM -> RigAmberBright
+                RollTier.HEAVY -> NecroCrimson
+              }
+              ActionCircleButton(
+                label = "RODAR",
+                subLabel = hud.rollTier.label.take(3),
+                accent = rollAccent,
+                sizeDp = 48,
+                onClick = onRoll,
+                testTag = "roll_button",
+              )
+              ActionCircleButton(
+                label = "R2",
+                subLabel = "DURO",
+                accent = RigAmber,
+                sizeDp = 50,
+                onClick = onHeavyAttack,
+                testTag = "heavy_attack_button",
+              )
+              ActionCircleButton(
+                label = if (hud.hasStaggeredEnemyNearby) "CRÍT!" else "R1",
+                subLabel = if (hud.hasStaggeredEnemyNearby) "VISC" else "ATQ",
+                accent = if (hud.hasStaggeredEnemyNearby) NecroCrimson else RigAmberBright,
+                sizeDp = 56,
+                onClick = onLightAttack,
+                testTag = "light_attack_button",
+              )
+            }
+          }
         }
       }
     }
@@ -748,12 +770,12 @@ private fun VirtualJoystick(
   modifier: Modifier = Modifier,
 ) {
   var knobOffset by remember { mutableStateOf(Offset.Zero) }
-  val maxDistPx = 92f
+  val maxDistPx = 80f
 
   Box(
     contentAlignment = Alignment.Center,
     modifier = modifier
-      .size(116.dp)
+      .size(104.dp)
       .background(BulkheadDark.copy(alpha = 0.56f), CircleShape)
       .pointerInput(Unit) {
         awaitEachGesture {
@@ -787,7 +809,7 @@ private fun VirtualJoystick(
       color = Color.Transparent,
       border = BorderStroke(1.5.dp, GrateBorder),
       shape = CircleShape,
-      modifier = Modifier.size(112.dp),
+      modifier = Modifier.size(100.dp),
     ) {}
     Surface(
       color = RigAmber.copy(alpha = 0.35f),
@@ -795,7 +817,7 @@ private fun VirtualJoystick(
       shape = CircleShape,
       modifier = Modifier
         .offset { IntOffset(knobOffset.x.roundToInt(), knobOffset.y.roundToInt()) }
-        .size(44.dp),
+        .size(40.dp),
     ) {}
   }
 }
